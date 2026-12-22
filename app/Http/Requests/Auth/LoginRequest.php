@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\Company;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +28,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'company' => ['nullable', 'string', 'max:30'],
+            'login' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ];
     }
@@ -41,12 +43,22 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // The subdomain wins over what was typed.
+        $company = $this->attributes->get('host_company')
+            ?? ($this->filled('company') ? Company::where('subdomain', strtolower(trim($this->string('company'))))->first() : null);
+
+        $login = trim($this->string('login'));
+        $ok = (! $this->filled('company') || $company) && Auth::attempt([
+            'company_id' => $company?->id, // null matches only the super admin
+            str_contains($login, '@') ? 'email' : 'phone' => $login,
+            'password' => (string) $this->string('password'),
+            'active' => true,
+        ], $this->boolean('remember'));
+
+        if (! $ok) {
             RateLimiter::hit($this->throttleKey());
 
-            throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
-            ]);
+            throw ValidationException::withMessages(['login' => __('auth.failed')]);
         }
 
         RateLimiter::clear($this->throttleKey());
@@ -68,7 +80,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => __('auth.throttle', [
+            'login' => __('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -80,6 +92,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('company').'|'.$this->string('login')).'|'.$this->ip());
     }
 }

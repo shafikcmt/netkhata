@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Domain\Access\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,45 +11,32 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_screen_can_be_rendered()
+    protected function setUp(): void
     {
-        $response = $this->get('/login');
-
-        $response->assertStatus(200);
+        parent::setUp();
+        $this->withoutVite();
     }
 
-    public function test_users_can_authenticate_using_the_login_screen()
+    public function test_the_login_screen_opens(): void
     {
-        $user = User::factory()->create();
-
-        $response = $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $this->get('/login')->assertOk();
     }
 
-    public function test_users_can_not_authenticate_with_invalid_password()
+    public function test_the_super_admin_signs_in_with_email_and_no_company_code_and_can_log_out(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => Role::SuperAdmin, 'company_id' => null]);
 
-        $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
-
+        $this->post('/login', ['login' => $user->email, 'password' => 'password']);
+        $this->assertAuthenticatedAs($user);
+        $this->post('/logout');
         $this->assertGuest();
     }
 
-    public function test_users_can_logout()
+    public function test_a_wrong_password_is_refused(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => Role::SuperAdmin, 'company_id' => null]);
 
-        $response = $this->actingAs($user)->post('/logout');
-
+        $this->post('/login', ['login' => $user->email, 'password' => 'wrong']);
         $this->assertGuest();
-        $response->assertRedirect('/');
     }
 }

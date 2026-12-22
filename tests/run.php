@@ -132,5 +132,32 @@ $report = App\Domain\Report\IncomeExpense::monthly(
 check('month order', array_keys($report) === ['2026-11', '2026-12']);
 check('loss is negative', $report['2026-12']['profit'] === -20000);
 
+// Line sync, access and plan limit
+$off = new App\Domain\Line\LineTask('rahim', LineStatus::Suspended);
+$down = new class implements App\Domain\Router\RouterDriver {
+    public function suspend(string $u): LineResult { throw new RouterException('offline'); }
+    public function restore(string $u): LineResult { throw new RouterException('offline'); }
+};
+$task = App\Domain\Line\LineSync::run($off, $down);
+check('retry later', $task->state->value === 'pending' && $task->attempts === 1 && $task->lastError === 'offline');
+for ($i = 0; $i < 10; $i++) {
+    $task = App\Domain\Line\LineSync::run($task, $down);
+}
+check('gives up', $task->state->value === 'failed' && $task->attempts === 5);
+check('manual task', App\Domain\Line\LineSync::run($off, new ManualDriver())->state->value === 'needs_staff');
+
+$role = App\Domain\Access\Role::class;
+$customer = ['user_id' => 7, 'company_id' => 1, 'zone_id' => 3];
+$can = fn (string $r, int $id, ?int $company, ?int $zone) => App\Domain\Access\CustomerAccess::canView(
+    ['id' => $id, 'role' => constant("$role::$r"), 'company_id' => $company, 'zone_id' => $zone], $customer);
+check('own company admin', $can('IspAdmin', 1, 1, null));
+check('other company admin', !$can('IspAdmin', 1, 2, null));
+check('collector zone', $can('Collector', 2, 1, 3) && !$can('Collector', 2, 1, 4) && !$can('Collector', 2, 1, null));
+check('customer own only', $can('Customer', 7, 1, null) && !$can('Customer', 8, 1, null));
+check('super admin', !$can('SuperAdmin', 9, null, null));
+check('plan limit', App\Domain\Tenancy\PlanLimit::canAddCustomer(99, 100)
+    && !App\Domain\Tenancy\PlanLimit::canAddCustomer(100, 100)
+    && App\Domain\Tenancy\PlanLimit::canAddCustomer(5000, null));
+
 echo "{$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);

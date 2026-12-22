@@ -7,17 +7,17 @@ import { Link } from '@inertiajs/react';
 
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'Profile',
+        title: 'প্রোফাইল',
         url: '/settings/profile',
         icon: null,
     },
     {
-        title: 'Password',
+        title: 'পাসওয়ার্ড',
         url: '/settings/password',
         icon: null,
     },
     {
-        title: 'Appearance',
+        title: 'থিম',
         url: '/settings/appearance',
         icon: null,
     },
@@ -28,7 +28,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
 
     return (
         <div className="px-4 py-6">
-            <Heading title="Settings" description="Manage your profile and account settings" />
+            <Heading title="অ্যাকাউন্ট" description="প্রোফাইল, পাসওয়ার্ড ও থিম" />
 
             <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48">

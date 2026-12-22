@@ -1,104 +1,58 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
-import InputError from '@/components/input-error';
-import TextLink from '@/components/text-link';
+import { Field } from '@/components/nk';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
+import { type SharedData } from '@/types';
 
-interface LoginForm {
-    email: string;
-    password: string;
-    remember: boolean;
-}
-
-interface LoginProps {
-    status?: string;
-    canResetPassword: boolean;
-}
-
-export default function Login({ status, canResetPassword }: LoginProps) {
-    const { data, setData, post, processing, errors, reset } = useForm<LoginForm>({
-        email: '',
+export default function Login({ status, fixedCompany }: { status?: string; fixedCompany?: string }) {
+    const { company, flash } = usePage<SharedData>().props;
+    const { data, setData, post, processing, errors, reset } = useForm<{ company: string; login: string; password: string; remember: boolean }>({
+        company: localStorageGet(),
+        login: '',
         password: '',
         remember: false,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post(route('login'), {
-            onFinish: () => reset('password'),
-        });
+        try {
+            localStorage.setItem('company', data.company);
+        } catch {
+            // Remembering the code is only a convenience.
+        }
+        post(route('login'), { onFinish: () => reset('password') });
     };
 
     return (
-        <AuthLayout title="Log in to your account" description="Enter your email and password below to log in">
-            <Head title="Log in" />
-
-            <form className="flex flex-col gap-6" onSubmit={submit}>
-                <div className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            required
-                            autoFocus
-                            tabIndex={1}
-                            autoComplete="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            placeholder="email@example.com"
-                        />
-                        <InputError message={errors.email} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <div className="flex items-center">
-                            <Label htmlFor="password">Password</Label>
-                            {canResetPassword && (
-                                <TextLink href={route('password.request')} className="ml-auto text-sm" tabIndex={5}>
-                                    Forgot password?
-                                </TextLink>
-                            )}
-                        </div>
-                        <Input
-                            id="password"
-                            type="password"
-                            required
-                            tabIndex={2}
-                            autoComplete="current-password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            placeholder="Password"
-                        />
-                        <InputError message={errors.password} />
-                    </div>
-
-                    <div className="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" tabIndex={3} />
-                        <Label htmlFor="remember">Remember me</Label>
-                    </div>
-
-                    <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing}>
-                        {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                        Log in
-                    </Button>
-                </div>
-
-                <div className="text-muted-foreground text-center text-sm">
-                    Don't have an account?{' '}
-                    <TextLink href={route('register')} tabIndex={5}>
-                        Sign up
-                    </TextLink>
-                </div>
+        <AuthLayout title={fixedCompany ? (company?.name ?? 'NetKhata') : 'NetKhata-তে লগইন'} description="আপনার তথ্য দিয়ে প্রবেশ করুন">
+            <Head title="লগইন" />
+            <form className="flex flex-col gap-4" onSubmit={submit}>
+                {!fixedCompany && (
+                    <Field id="company" label="কোম্পানি কোড" placeholder="যেমন gita" autoComplete="organization" value={data.company} onChange={(e) => setData('company', e.target.value)} />
+                )}
+                <Field id="login" label="মোবাইল নম্বর বা ইমেইল" required autoFocus autoComplete="username" value={data.login} error={errors.login} onChange={(e) => setData('login', e.target.value)} />
+                <Field id="password" label="পাসওয়ার্ড" type="password" required autoComplete="current-password" value={data.password} error={errors.password} onChange={(e) => setData('password', e.target.value)} />
+                <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={data.remember} onChange={(e) => setData('remember', e.target.checked)} /> মনে রাখুন
+                </label>
+                <Button type="submit" className="w-full" disabled={processing}>
+                    {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                    লগইন
+                </Button>
+                <p className="text-muted-foreground text-center text-xs">পাসওয়ার্ড ভুলে গেলে আপনার ইন্টারনেট কোম্পানিকে জানান।</p>
             </form>
-
-            {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
+            {(status || flash?.error) && <p className="text-destructive text-center text-sm">{status ?? flash.error}</p>}
         </AuthLayout>
     );
+}
+
+function localStorageGet() {
+    try {
+        return localStorage.getItem('company') ?? '';
+    } catch {
+        return '';
+    }
 }

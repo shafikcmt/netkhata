@@ -22,7 +22,7 @@ class HomeController extends Controller
 
         return Inertia::render('collect/home', [
             'search' => $search,
-            'today' => (int) Payment::where('collected_by', $user->id)->whereDate('received_at', today())->sum('amount'),
+            'today' => (int) Payment::where('collected_by', $user->id)->where('status', 'verified')->whereDate('received_at', today())->sum('amount'),
             'customers' => Customer::where('zone_id', $user->zone_id ?? 0)
                 ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%$search%")->orWhere('phone', 'like', "%$search%")),
                     fn ($q) => $q->whereHas('invoices', fn ($i) => $i->whereColumn('paid', '<', 'amount')))

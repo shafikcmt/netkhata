@@ -40,9 +40,11 @@ One branch per module, tests pass, then merge into `main` and push.
 - [x] Super admin, ISP admin, collector and customer panels (Bengali)
 - [x] Reports, bKash checkout, SMS gateway URL, scheduler
 - [x] Docker Compose, Caddy (on-demand TLS), docs/deploy.md
+- [x] CSV import/export, void a payment, correct a bill, line follows customer edits, payment and suspension SMS
 - [ ] First real `docker compose build` on a server
 - [ ] Try against a real MikroTik, bKash sandbox and SMS provider
 - [ ] Mobile app (later)
+- Not planned yet: online Nagad, changing the router PPP profile (speed) with the package
 
 ## Tests
 `php tests/run.php` (domain rules) and `php artisan test` (PHPUnit; SQLite by default, also passes on MariaDB).

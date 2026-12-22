@@ -158,6 +158,7 @@ const statuses: Record<string, [string, keyof typeof tones]> = {
     verified: ['যাচাইকৃত', 'good'],
     pending: ['অপেক্ষমাণ', 'wait'],
     rejected: ['বাতিল', 'bad'],
+    voided: ['বাতিল', 'bad'],
     needs_staff: ['হাতে করতে হবে', 'wait'],
     failed: ['ব্যর্থ', 'bad'],
     open: ['খোলা', 'wait'],

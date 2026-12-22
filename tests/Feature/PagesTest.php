@@ -26,7 +26,7 @@ class PagesTest extends TestCase
         $screens = [
             'super@netkhata.test' => ['/super', '/super/companies', '/super/plans', '/settings/profile', '/settings/password', '/settings/appearance'],
             '01700000001' => [
-                '/admin', '/admin/customers', '/admin/customers/create', "/admin/customers/{$customer->id}",
+                '/admin', '/admin/customers', '/admin/customers/create', '/admin/customers/import', "/admin/customers/{$customer->id}",
                 "/admin/customers/{$customer->id}/edit", '/admin/invoices', '/admin/payments', '/admin/reports',
                 '/admin/settings', '/admin/tasks', '/admin/complaints', '/admin/zones', '/admin/packages',
                 '/admin/routers', '/admin/staff', '/admin/expenses', "/receipt/{$payment->id}",

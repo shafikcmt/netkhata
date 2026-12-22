@@ -39,6 +39,7 @@ One branch per module, tests pass, then merge into `main` and push.
 - [x] Core rules in plain PHP (billing, line control, RouterOS client, subdomain); not yet tried on a real router
 - [ ] Laravel 13 + React scaffold (needs access to repo.packagist.org)
 - [x] Database design (docs/database.md)
+- [x] Line task retry, customer access rules, plan limit (plain PHP)
 - [ ] Migrations, tenancy, auth and roles
 - [ ] Super admin panel
 - [ ] ISP admin panel

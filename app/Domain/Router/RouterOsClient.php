@@ -15,9 +15,12 @@ final class RouterOsClient
     {
     }
 
-    public static function connect(string $host, int $port = 8728, int $timeout = 5): self
+    public static function connect(string $host, int $port = 8728, int $timeout = 5, bool $tls = false): self
     {
-        $stream = @stream_socket_client("tcp://{$host}:{$port}", $errno, $error, $timeout);
+        // api-ssl routers normally use a self-signed certificate.
+        $context = stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
+        $scheme = $tls ? 'tls' : 'tcp';
+        $stream = @stream_socket_client("{$scheme}://{$host}:{$port}", $errno, $error, $timeout, STREAM_CLIENT_CONNECT, $context);
         if ($stream === false) {
             throw new RouterException("Cannot reach router {$host}:{$port}: {$error}");
         }

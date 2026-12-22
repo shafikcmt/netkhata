@@ -1,0 +1,30 @@
+{
+	# A certificate is issued on the first visit to a name the app recognises.
+	on_demand_tls {
+		ask http://127.0.0.1:8080/tls-check
+	}
+}
+
+(app) {
+	root * /var/www/html/public
+	encode zstd gzip
+	php_fastcgi app:9000
+	file_server
+}
+
+# Used only inside this container, for the certificate question above.
+http://127.0.0.1:8080 {
+	bind 127.0.0.1
+	import app
+}
+
+http:// {
+	redir https://{host}{uri} permanent
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	import app
+}

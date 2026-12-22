@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TlsCheckController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireRole;
 use App\Http\Middleware\SetTenant;
@@ -8,16 +9,17 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // Outside the web group: the web server asks this before it issues a certificate.
+        then: fn () => Route::get('/tls-check', TlsCheckController::class),
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Behind the Nginx container, which terminates the public connection.
-        $middleware->trustProxies(at: ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
         $middleware->web(append: [
             SetTenant::class,
             HandleInertiaRequests::class,

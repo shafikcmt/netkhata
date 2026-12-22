@@ -35,17 +35,14 @@ line_tasks, complaints
 One branch per module, tests pass, then merge into `main` and push.
 
 ## Progress
-- [x] Plan
-- [x] Core rules in plain PHP (billing, line control, RouterOS client, subdomain); not yet tried on a real router
-- [ ] Laravel 13 + React scaffold (needs access to repo.packagist.org)
-- [x] Database design (docs/database.md)
-- [x] Line task retry, customer access rules, plan limit (plain PHP)
-- [ ] Migrations, tenancy, auth and roles
-- [ ] Super admin panel
-- [ ] ISP admin panel
-- [ ] Collector and customer panels
-- [ ] Reports, payment gateway, SMS
-- [ ] Docker Compose and deploy guide
+- [x] Plan, core rules, database design
+- [x] Laravel 13 + React scaffold, migrations, tenancy, auth and roles
+- [x] Super admin, ISP admin, collector and customer panels (Bengali)
+- [x] Reports, bKash checkout, SMS gateway URL, scheduler
+- [x] Docker Compose, Caddy (on-demand TLS), docs/deploy.md
+- [ ] First real `docker compose build` on a server
+- [ ] Try against a real MikroTik, bKash sandbox and SMS provider
+- [ ] Mobile app (later)
 
 ## Tests
-`php tests/run.php` (plain PHP, no packages). Move to Pest after the scaffold.
+`php tests/run.php` (domain rules) and `php artisan test` (PHPUnit; SQLite by default, also passes on MariaDB).

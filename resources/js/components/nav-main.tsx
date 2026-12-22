@@ -6,12 +6,12 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     const page = usePage();
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+            <SidebarGroupLabel>মেনু</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton asChild isActive={item.url === page.url}>
-                            <Link href={item.url} prefetch>
+                        <SidebarMenuButton asChild isActive={page.url.split('?')[0] === item.url || (item.url.split('/').length > 2 && page.url.startsWith(`${item.url}/`))}>
+                            <Link href={item.url}>
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
                             </Link>

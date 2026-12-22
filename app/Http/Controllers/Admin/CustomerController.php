@@ -95,10 +95,14 @@ class CustomerController extends Controller
             throw ValidationException::withMessages(['active' => "আপনার প্ল্যানে সর্বোচ্চ {$limit} জন কাস্টমার রাখা যায়।"]);
         }
 
-        DB::transaction(function () use ($customer, $data) {
+        $changed = DB::transaction(function () use ($customer, $data) {
             $customer->update($data);
+            $changed = array_keys($customer->getChanges());
             $this->saveLogin($customer, $data['password'] ?? null);
+
+            return $changed;
         });
+        $this->syncLine($customer, $changed, app(LineService::class));
 
         return to_route('admin.customers.show', $customer)->with('success', 'সংরক্ষণ করা হয়েছে।');
     }
@@ -133,6 +137,18 @@ class CustomerController extends Controller
         $lines->set($customer, LineStatus::from($data['status']));
 
         return back()->with('success', 'লাইনের নির্দেশ পাঠানো হয়েছে।');
+    }
+
+    /** Keep the router in step with what was just edited. */
+    private function syncLine(Customer $customer, array $changed, LineService $lines): void
+    {
+        if (in_array('active', $changed, true) && ! $customer->active) {
+            $lines->set($customer, LineStatus::Suspended);
+        } elseif (in_array('active', $changed, true)) {
+            $lines->evaluate($customer);
+        } elseif ($customer->line_status === 'suspended' && array_intersect(['router_id', 'pppoe_username'], $changed) !== []) {
+            $lines->set($customer, LineStatus::Suspended);
+        }
     }
 
     private function form(?Customer $customer): Response

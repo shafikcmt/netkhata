@@ -16,9 +16,17 @@ export default function Customers({ customers, zones, filters }: Props) {
         <Page
             title="কাস্টমার"
             actions={
-                <Button asChild>
-                    <Link href="/admin/customers/create">নতুন কাস্টমার</Link>
-                </Button>
+                <>
+                    <Button asChild variant="outline">
+                        <Link href="/admin/customers/import">CSV থেকে তুলুন</Link>
+                    </Button>
+                    <Button asChild variant="outline">
+                        <a href="/admin/customers/export.csv">CSV ডাউনলোড</a>
+                    </Button>
+                    <Button asChild>
+                        <Link href="/admin/customers/create">নতুন কাস্টমার</Link>
+                    </Button>
+                </>
             }
         >
             <Panel>

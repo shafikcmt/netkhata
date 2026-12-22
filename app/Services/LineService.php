@@ -6,6 +6,7 @@ use App\Domain\Billing\Invoice as InvoiceValue;
 use App\Domain\Line\LinePolicy;
 use App\Domain\Line\LineStatus;
 use App\Jobs\ProcessLineTask;
+use App\Jobs\SendSms;
 use App\Models\Customer;
 use App\Models\LineTask;
 use App\Support\Tenant;
@@ -39,6 +40,10 @@ class LineService
             return;
         }
         $this->set($customer, $change);
+        if ($change === LineStatus::Suspended) {
+            SendSms::dispatch($company->id, $customer->phone,
+                "{$company->name}: বিল বাকি থাকায় আপনার ইন্টারনেট লাইন বন্ধ করা হচ্ছে। বিল দিলে আবার চালু হবে।")->afterCommit();
+        }
     }
 
     public function set(Customer $customer, LineStatus $target): void

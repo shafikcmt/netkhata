@@ -77,6 +77,21 @@ class BillingController extends Controller
         return to_route('receipt', $payment->id)->with('success', 'পেমেন্ট নেওয়া হয়েছে।');
     }
 
+    public function void(Request $request, Payment $payment, BillingService $billing): RedirectResponse
+    {
+        $done = $billing->void($payment, $request->user()->name);
+
+        return back()->with($done ? 'success' : 'error', $done ? 'পেমেন্টটি বাতিল করা হয়েছে।' : 'এই পেমেন্ট বাতিল করা যায় না।');
+    }
+
+    public function amount(Request $request, Invoice $invoice, BillingService $billing): RedirectResponse
+    {
+        $data = $request->validate(['amount' => Money::RULE]);
+        $billing->changeAmount($invoice, Money::toPaisa($data['amount']));
+
+        return back()->with('success', 'বিল বদলানো হয়েছে।');
+    }
+
     public function review(Request $request, Payment $payment, BillingService $billing): RedirectResponse
     {
         $data = $request->validate(['approve' => ['required', 'boolean']]);

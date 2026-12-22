@@ -42,6 +42,10 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('admin')->middleware('role:isp_admin')->group(function () use ($crud) {
         Route::get('/', Admin\DashboardController::class);
+        Route::get('customers/import', [Admin\CustomerFileController::class, 'form']);
+        Route::post('customers/import', [Admin\CustomerFileController::class, 'store']);
+        Route::get('customers/sample.csv', [Admin\CustomerFileController::class, 'sample']);
+        Route::get('customers/export.csv', [Admin\CustomerFileController::class, 'export']);
         Route::resource('customers', Admin\CustomerController::class)->except('destroy')->names('admin.customers');
         Route::post('customers/{customer}/bill', [Admin\CustomerController::class, 'bill']);
         Route::post('customers/{customer}/line', [Admin\CustomerController::class, 'line']);
@@ -50,6 +54,8 @@ Route::middleware('auth')->group(function () {
         Route::post('invoices', [Admin\BillingController::class, 'generate']);
         Route::get('payments', [Admin\BillingController::class, 'payments']);
         Route::put('payments/{payment}', [Admin\BillingController::class, 'review']);
+        Route::post('payments/{payment}/void', [Admin\BillingController::class, 'void']);
+        Route::put('invoices/{invoice}', [Admin\BillingController::class, 'amount']);
         Route::get('reports', Admin\ReportController::class);
         Route::get('settings', [Admin\SettingController::class, 'edit']);
         Route::put('settings', [Admin\SettingController::class, 'update']);

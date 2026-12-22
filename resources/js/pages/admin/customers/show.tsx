@@ -19,6 +19,13 @@ export default function CustomerShow({ customer: c, invoices, payments }: Props)
         post(`${base}/payments`, { onSuccess: () => reset() });
     };
 
+    const changeBill = (i: Props['invoices'][number]) => {
+        const amount = prompt(`${i.period} মাসের বিল কত টাকা হবে? (ছাড় দিলে কম লিখুন, মাফ করলে 0)`, String(i.amount / 100));
+        if (amount !== null && amount.trim() !== '') router.put(`/admin/invoices/${i.id}`, { amount: amount.trim() }, { preserveScroll: true, onError: (e) => alert(e.amount) });
+    };
+    const cancel = (p: Props['payments'][number]) =>
+        confirm(`${taka(p.amount)} পেমেন্টটি ভুল ছিল? বাতিল করলে বকেয়া আবার ফিরে আসবে।`) && router.post(`/admin/payments/${p.id}/void`, {}, { preserveScroll: true });
+
     const info: [string, React.ReactNode][] = [
         ['ফোন', c.phone],
         ['ঠিকানা', c.address ?? '—'],
@@ -82,8 +89,15 @@ export default function CustomerShow({ customer: c, invoices, payments }: Props)
             </div>
             <Panel title="বিল">
                 <Table
-                    head={['মাস', 'বিল', 'পরিশোধ', 'শেষ তারিখ', 'অবস্থা']}
-                    rows={invoices.map((i) => [i.period, taka(i.amount), taka(i.paid), i.due_date, <Status value={i.paid >= i.amount ? 'paid' : 'due'} />])}
+                    head={['মাস', 'বিল', 'পরিশোধ', 'শেষ তারিখ', 'অবস্থা', '']}
+                    rows={invoices.map((i) => [
+                        i.period,
+                        taka(i.amount),
+                        taka(i.paid),
+                        i.due_date,
+                        <Status value={i.paid >= i.amount ? 'paid' : 'due'} />,
+                        <Button size="sm" variant="ghost" onClick={() => changeBill(i)}>বিল বদলান</Button>,
+                    ])}
                 />
             </Panel>
             <Panel title="পেমেন্ট">
@@ -95,7 +109,12 @@ export default function CustomerShow({ customer: c, invoices, payments }: Props)
                         methodNames[p.method] ?? p.method,
                         p.trx_id ?? '—',
                         <Status value={p.status} />,
-                        <Link className="underline" href={`/receipt/${p.id}`}>রসিদ</Link>,
+                        <div className="flex items-center justify-end gap-2">
+                            <Link className="underline" href={`/receipt/${p.id}`}>রসিদ</Link>
+                            {p.status === 'verified' && p.method !== 'bkash_online' && (
+                                <Button size="sm" variant="ghost" className="text-destructive" onClick={() => cancel(p)}>বাতিল</Button>
+                            )}
+                        </div>,
                     ])}
                 />
             </Panel>

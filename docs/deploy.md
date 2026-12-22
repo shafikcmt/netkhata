@@ -25,6 +25,8 @@ docker compose exec app php artisan netkhata:super-admin
 
 **APP_KEY আলাদা নিরাপদ জায়গায় রাখুন।** এটা হারালে রাউটার পাসওয়ার্ড ও bKash key আর পড়া যাবে না।
 
+**পুরোনো কাস্টমার তোলা:** আগে জোন, প্যাকেজ (ও রাউটার) বানান, তারপর কাস্টমার পাতার "CSV থেকে তুলুন"। প্রথমে ২-৩ জন দিয়ে দেখে নিন।
+
 ## ৩. আপডেট
 ```bash
 git pull && docker compose build && docker compose up -d
